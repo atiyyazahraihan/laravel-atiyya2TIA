@@ -8,13 +8,15 @@ use Illuminate\Http\Request;
 class PelangganController extends Controller
 {
     public function index(Request $request) {
-        $query = Pelanggan::query();
+        $filterableColumns = ['gender'];
 
-        if ($request->filled('gender')) {
-            $query->where('gender', $request->gender);
-        }
+        $searchableColumns = ['first_name', 'last_name', 'email'];
 
-        $data['dataPelanggan'] = $query->paginate(10)->withQueryString();
+        $data['dataPelanggan'] = Pelanggan::filter($request, $filterableColumns)
+            ->search($request, $searchableColumns)
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.pelanggan.index', $data);
     }
 

@@ -10,6 +10,8 @@ use App\Http\Controllers\PelangganController;
 
 use App\Http\Controllers\UserController;
 
+use App\Http\Controllers\AuthController;
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -19,10 +21,24 @@ Route::get('/home',[HomeController::class,'index']);
 Route::post('question/store', [QuestionController::class, 'store'])
 		->name('question.store');
 
-Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
+Route::middleware(['checkislogin'])->group(function () {
+
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
         ->name('dashboard');
 
-Route::resource('pelanggan', PelangganController::class);
+    // Super Admin dan Mitra boleh akses data pelanggan
+    Route::middleware(['checkrole:Super Admin,Mitra'])->group(function () {
+        Route::resource('pelanggan', PelangganController::class);
+    });
 
-Route::resource('user', UserController::class);
+    // Hanya Super Admin yang boleh kelola user
+    Route::middleware(['checkrole:Super Admin'])->group(function () {
+        Route::resource('user', UserController::class);
+    });
+});
 
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('auth.logout');

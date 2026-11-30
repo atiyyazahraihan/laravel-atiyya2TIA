@@ -25,6 +25,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
+            'role' => 'required|in:Super Admin,Pelanggan,Mitra',
         ]);
 
         $data['password'] = Hash::make($request->password);
@@ -48,6 +49,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|min:8|confirmed',
+            'role' => 'required|in:Super Admin,Pelanggan,Mitra',
         ]);
 
         if ($request->filled('password')) {
